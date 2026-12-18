@@ -28,3 +28,15 @@ export function takeBriefs(withoutImage: Article[], fill: Article[], count: numb
   const extra = fill.filter((a) => !used.has(a.slug));
   return [...withoutImage, ...extra].slice(0, count);
 }
+
+/* La ilustración de una nota sin foto: tres escenas de Guayaquil en el estilo
+   de esta web. Es un dibujo a propósito, porque una foto de archivo junto al
+   titular parecería del hecho. Sale del slug, así que cada nota lleva siempre
+   la misma. */
+const FALLBACK_COVERS = 3;
+
+export function fallbackCover(slug: string): string {
+  let hash = 0;
+  for (const char of slug) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return `/img/sin-foto-${(hash % FALLBACK_COVERS) + 1}.svg`;
+}

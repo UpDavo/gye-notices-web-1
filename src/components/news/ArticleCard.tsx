@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar } from 'lucide-react';
 import type { Article } from '../../lib/api';
+import { fallbackCover } from '../../lib/articles';
 import { shortDate, timeAgo } from '../../lib/format';
 
 /* Tarjeta de nota en cuatro tamaños.
@@ -25,21 +26,12 @@ type Props = {
   className?: string;
 };
 
-/* La foto, o nada.
+/* La foto, o la ilustración de la casa.
 
-   Un medio puede no traer imagen —media docena de los feeds del catálogo no la
-   publican— y una foto de terceros puede fallar por motivos que este sitio no
-   controla. En los dos casos la tarjeta se queda sin ella y punto: la nota se
-   pinta como nota de texto.
-
-   Antes había un relleno con degradado y el nombre del medio. Ocupaba el mismo
-   sitio que una foto sin ser una, así que la rejilla se llenaba de cajas
-   decorativas que no informaban de nada y competían con las fotos de verdad.
-   Una nota sin foto es una nota corta, no una nota rota.
-
-   Devolver `null` y no una caja vacía es lo que deja que el titular suba a
-   ocupar el hueco: cada variante ya es un flex o una columna, así que el
-   elemento que falta simplemente no reserva espacio. */
+   Un medio puede no traer imagen y una foto de terceros puede fallar por
+   motivos que este sitio no controla. En los dos casos la tarjeta lleva una
+   ilustración propia, para que la rejilla no quede con huecos. Solo en las
+   tarjetas: dentro de la nota, si no hay foto, no se pone nada. */
 export function Cover({
   article,
   className,
@@ -52,16 +44,16 @@ export function Cover({
 }) {
   const [failed, setFailed] = useState(false);
 
-  if (!article.image_url || failed) return null;
+  const generic = !article.image_url || failed;
 
   return (
     <div className={`overflow-hidden bg-muted ${className}`}>
       <img
-        src={article.image_url}
+        src={generic ? fallbackCover(article.slug) : article.image_url}
         alt=""
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
-        onError={() => setFailed(true)}
+        onError={generic ? undefined : () => setFailed(true)}
         className="h-full w-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
       />
     </div>
@@ -121,9 +113,7 @@ export function ArticleCard({ article, variant = 'standard', eager = false, clas
   }
 
   /* `overlay` es la única variante cuyo diseño ES la foto: el titular va en
-     blanco encima de ella. Sin imagen quedaría un rectángulo de tinta con
-     texto, que es justo el relleno que se acaba de quitar, así que la nota
-     sin foto cae a la tarjeta normal. */
+     blanco encima de ella. La nota sin foto cae a la tarjeta normal. */
   if (variant === 'overlay' && article.image_url) {
     return (
       <Link
