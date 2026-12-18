@@ -86,6 +86,7 @@ export function Navbar() {
                 <input
                   id="nav-search"
                   type="search"
+                  maxLength={100}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Buscar noticias"
@@ -137,6 +138,7 @@ export function Navbar() {
                     ref={mobileSearchRef}
                     id="nav-search-mobile"
                     type="search"
+                    maxLength={100}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Buscar noticias"

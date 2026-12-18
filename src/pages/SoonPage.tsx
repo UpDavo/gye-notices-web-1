@@ -69,6 +69,16 @@ export function SoonPage({ onUnlock }: { onUnlock: () => void }) {
 
       {/* Acceso anticipado. Discreto a propósito: no invita a probar suerte. */}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+        {open && error && (
+          <p
+            id="soon-key-error"
+            role="alert"
+            className="m-0 rounded-full border border-border bg-surface px-4 py-1.5 text-sm text-accent"
+          >
+            Clave incorrecta. Inténtalo de nuevo.
+          </p>
+        )}
+
         {open && (
           <form
             onSubmit={submit}
@@ -89,6 +99,7 @@ export function SoonPage({ onUnlock }: { onUnlock: () => void }) {
               }}
               placeholder="Clave"
               aria-invalid={error}
+              aria-describedby={error ? 'soon-key-error' : undefined}
               className={`w-40 sm:w-48 bg-transparent px-4 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground ${
                 error ? 'text-accent' : ''
               }`}
