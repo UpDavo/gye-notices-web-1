@@ -146,36 +146,29 @@ secciones y sitio, línea legal, y la palabra gigante recortada al final.
 
 ## 7. Publicidad
 
-Los huecos vendibles viven en `src/data/ads.ts` y los pinta `AdSpace` /
-`AdBand` (`src/components/ads/AdSpace.tsx`). Dos listas separadas y esa
-separación es lo importante:
-
-- `SPACES` — los huecos: dónde están, qué formato son y qué dicen mientras
-  nadie los compra. **Existen siempre.** Un espacio que solo aparece cuando ya
-  está vendido no se le puede enseñar a un anunciante; y al reservar su altura
-  desde el primer frame, la portada no salta cuando entra la campaña.
-- `ADS` — las piezas vendidas. Vender es añadir una entrada; al terminar la
-  campaña se borra y el hueco vuelve solo a su cartel.
+Las piezas en pauta viven en `ADS` (`src/data/ads.ts`) y las pinta `AdSpace` /
+`AdBand` (`src/components/ads/AdSpace.tsx`). Un hueco sin pieza no pinta nada:
+no hay carteles de «espacio disponible».
 
 | Hueco | Formato | Dónde |
 |---|---|---|
-| `home-top` | Billboard 970×250 | Portada, bajo el hero |
+| `home-top` | Leaderboard 728×90 | Portada, bajo el hero |
 | `home-mid` | Leaderboard 728×90 | Portada, antes de la franja propia |
-| `home-end` | Billboard 970×250 | Portada, al cierre |
-| `rail` | Rectángulo 300×250 | Columna lateral de `/noticias` y de la nota |
+| `home-column` | Media página 300×600 | Portada, junto a tendencias |
+| `home-feed` | Rascacielos 160×600 | Portada, bajo las secciones del flujo (no sale en móvil) |
+| `rail` | Rascacielos 160×600 | Columna lateral de `/noticias` |
+| `article-rail` | Media página 300×600 | Columna lateral de la nota |
 | `article-end` | Leaderboard 728×90 | Tras la salida al medio |
 | `section-top` | Leaderboard 728×90 | Cabecera de sección |
 
 Los formatos son medidas IAB estándar: un anunciante que ya tiene banners
 hechos para otro medio los entrega tal cual.
 
-**Forma del hueco libre:** bloque de tinta con el halo celeste, titular en
-`.display` en versales, píldora `pill-light` de contacto y la medida en
-`.kicker`. Es una pieza de la portada que además vende, no un recuadro
-punteado de maqueta.
+**La pieza no se toca.** `src/data/pieces.ts` declara cada archivo entregado
+con su medida y `PieceView` lo pinta entero: el hueco se adapta a la pieza.
+`piece_mobile` la cambia en móvil, o la oculta con `null`.
 
-**Reglas duras.** Todo hueco va rotulado («Publicidad», «Espacio
-publicitario») y el rótulo nunca miente: un anuncio que se hace pasar por nota
-quema la confianza que sostiene al resto de la portada. Los enlaces externos
-salen con `rel="sponsored"`. Una pieza que no carga cae al cartel de espacio
-libre, nunca al icono roto.
+**Reglas duras.** Las piezas van sin rótulo visible: ya traen la
+marca del anunciante. Los enlaces externos
+salen con `rel="sponsored"`. Una pieza que no carga desaparece, nunca deja el
+icono roto.

@@ -1,43 +1,34 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { useIsMobile } from '../../hooks/useIsMobile';
+import { PieceView } from '../PieceView';
 import { Reveal } from '../ui/ScrollMotion';
-import { FORMATS, SPACES, adForSlot, contactUrl, type Ad, type AdSlot } from '../../data/ads';
+import { adForSlot, type Ad, type AdSlot } from '../../data/ads';
 
 /* Los espacios publicitarios de Guayas Hoy.
 
-   Un hueco pinta siempre algo: la pieza vendida, o el cartel que dice que
-   está libre. Nunca desaparece. Ese es el punto —un espacio que solo existe
-   cuando ya está vendido no se puede enseñar a un anunciante— y de paso el
-   hueco reserva su altura desde el primer frame, así que cuando entre la
-   pieza real la página no se mueve.
+   La pieza se muestra entera y manda su medida, que se reserva desde el primer
+   frame para que la página no se mueva al cargarla. Si el hueco no tiene pieza
+   en pauta, o la suya no carga, no se pinta nada.
 
-   El cartel de espacio libre habla en el idioma de la casa: bloque de tinta,
-   titular en `.display`, píldora de contacto. No es un recuadro punteado
-   genérico de maqueta; es una pieza de la portada que además vende.
-
-   Todo va rotulado («Publicidad») y los enlaces externos salen con
-   `rel="sponsored"`: un anuncio que se hace pasar por nota quema la confianza
-   que sostiene al resto de la portada. */
+   Va sin rótulo visible: la pieza ya trae la marca del anunciante. Se anuncia
+   como publicidad a los lectores de pantalla, y los enlaces externos salen con
+   `rel="sponsored"`. */
 
 type Props = {
   slot: AdSlot;
   className?: string;
 };
 
-function AdLink({ ad, className, children }: {
-  ad: Ad;
-  className: string;
-  children: React.ReactNode;
-}) {
-  if (!ad.link_url) return <div className={className}>{children}</div>;
+function AdLink({ ad, children }: { ad: Ad; children: React.ReactNode }) {
+  if (!ad.link_url) return <div>{children}</div>;
   if (ad.link_url.startsWith('/')) {
-    return <Link to={ad.link_url} className={`${className} no-underline`}>{children}</Link>;
+    return <Link to={ad.link_url} className="block no-underline">{children}</Link>;
   }
   return (
     <a
       href={ad.link_url}
-      className={`${className} no-underline`}
+      className="block no-underline"
       rel={ad.open_in_new_tab ? 'sponsored noopener noreferrer' : 'sponsored'}
       {...(ad.open_in_new_tab ? { target: '_blank' } : {})}
     >
@@ -46,100 +37,32 @@ function AdLink({ ad, className, children }: {
   );
 }
 
+/* La pieza de un hueco en esta pantalla, o `null` si ahí no va ninguna. */
+function usePiece(slot: AdSlot) {
+  const mobile = useIsMobile();
+  const ad = adForSlot(slot);
+  if (!ad) return null;
+  const piece = mobile && ad.piece_mobile !== undefined ? ad.piece_mobile : ad.piece;
+  return piece && { ad, piece };
+}
+
 /* El hueco desnudo, sin franja ni contenedor: sirve igual en una columna
    lateral que dentro de una franja a todo el ancho. */
 export function AdSpace({ slot, className = '' }: Props) {
-  /* Una pieza que no carga vuelve al cartel de espacio libre: media pauta se
-     ve peor que ninguna, y el hueco sigue midiendo lo mismo. */
   const [failed, setFailed] = useState(false);
-
-  const space = SPACES[slot];
-  const format = FORMATS[space.format];
-  const sold = adForSlot(slot);
-  const ad = sold && !failed ? sold : null;
-  const row = format.layout === 'row';
-  const dense = Boolean(format.dense);
+  const current = usePiece(slot);
+  if (!current || failed) return null;
+  const { ad, piece } = current;
 
   return (
-    <figure className={`m-0 ${className}`}>
-      <figcaption className="kicker m-0 mb-2">
-        {space.label}
-        {ad && <span className="normal-case tracking-normal"> · {ad.advertiser}</span>}
-      </figcaption>
-
-      {ad ? (
-        <AdLink
-          ad={ad}
-          className={`group block overflow-hidden rounded-[var(--radius-card)] bg-surface ${format.aspect}`}
-        >
-          <picture>
-            {ad.image_url_mobile && (
-              <source media="(max-width: 640px)" srcSet={ad.image_url_mobile} />
-            )}
-            <img
-              src={ad.image_url}
-              alt={ad.alt}
-              loading="lazy"
-              decoding="async"
-              onError={() => setFailed(true)}
-              className="h-full w-full object-cover group-hover:scale-[1.02] transition-transform duration-500 ease-out"
-            />
-          </picture>
-        </AdLink>
-      ) : (
-        /* Espacio libre. Bloque de tinta con el halo celeste de marca, el
-           mismo lenguaje del hero y del crédito de salida.
-
-           El cartel va con `min-h` y NO con la proporción del formato: un
-           `aspect-ratio` fija la altura y recorta el titular que no quepa. La
-           pieza vendida sí conserva la proporción exacta, que es donde
-           importa. */
-        <a
-          href={contactUrl(space, format)}
-          className={`group relative flex overflow-hidden rounded-[var(--radius-card)] bg-ink text-ink-foreground no-underline ${format.vacantMinH} ${
-            row
-              ? 'flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-5 py-5 sm:px-8'
-              : 'flex-col items-center justify-center text-center gap-2 px-5 py-6 sm:px-6 sm:py-8'
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-70"
-            style={{
-              background:
-                'radial-gradient(40rem 20rem at 50% 120%, hsl(var(--accent-deep) / 0.85), transparent 70%)',
-            }}
-          />
-
-          <span className={`relative min-w-0 ${row ? '' : 'contents'}`}>
-            <span
-              className={`relative block display uppercase leading-[1.05] ${
-                dense
-                  ? 'text-[15px] sm:text-base'
-                  : row
-                    ? 'text-lg md:text-xl'
-                    : 'text-lg sm:text-xl md:text-2xl max-w-2xl'
-              }`}
-            >
-              {space.vacant.title}
-            </span>
-            <span
-              className={`relative block text-white/70 ${
-                dense ? 'text-[12px] leading-snug mt-1.5' : 'text-[13px] md:text-sm mt-1.5 max-w-md'
-              }`}
-            >
-              {space.vacant.subtitle}
-            </span>
-          </span>
-
-          <span className={`relative flex flex-col items-center gap-2 shrink-0 ${row ? 'sm:items-end' : 'mt-2'}`}>
-            <span className={`pill pill-light ${dense ? 'text-[13px] !py-2 !px-3.5' : 'text-[13px] !py-2.5 !px-4'}`}>
-              {space.vacant.cta}
-              <ArrowRight size={15} aria-hidden="true" />
-            </span>
-          </span>
-        </a>
-      )}
+    <figure
+      aria-label={`Publicidad: ${ad.advertiser}`}
+      className={`m-0 mx-auto w-full ${className}`}
+      style={{ maxWidth: piece.display }}
+    >
+      <AdLink ad={ad}>
+        <PieceView piece={piece} onError={() => setFailed(true)} />
+      </AdLink>
     </figure>
   );
 }
@@ -147,6 +70,8 @@ export function AdSpace({ slot, className = '' }: Props) {
 /* La franja a todo el ancho, con el contenedor y el ritmo vertical de la
    portada. Es lo que se usa entre bloques. */
 export function AdBand({ slot, className = '' }: Props) {
+  if (!usePiece(slot)) return null;
+
   return (
     <section aria-label="Publicidad" className={`px-4 md:px-6 pt-16 md:pt-20 ${className}`}>
       <div className="max-w-[1200px] mx-auto">

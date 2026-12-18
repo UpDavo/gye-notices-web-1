@@ -99,9 +99,8 @@ export function HomePage() {
 
         {!featured.error && lead && <HeroLead article={lead} />}
 
-        {/* Billboard bajo el hero: el hueco más visto del sitio. Los espacios
-            se definen en `src/data/ads.ts`; libres o vendidos, siempre ocupan
-            su altura, así que la portada no salta al entrar una campaña. */}
+        {/* La franja bajo el hero, el hueco más visto del sitio. Las piezas se
+            definen en `src/data/ads.ts`; sin pieza, la franja no existe. */}
         <AdBand slot="home-top" />
 
         {!featured.error && (
@@ -117,12 +116,11 @@ export function HomePage() {
           </>
         )}
 
-        <AdBand slot="home-mid" />
+        {/* Solo si hay noticias encima: con la portada vacía o en error, quedaría
+            pegada a la franja de arriba. */}
+        {!featured.error && (featured.loading || lead) && <AdBand slot="home-mid" />}
         <PromoBanner />
         <NewsFeedSection />
-        {/* Y la franja ancha de cierre, ya rotulada: la portada se lee
-            primero y se monetiza después. */}
-        <AdBand slot="home-end" />
       </main>
       <Footer />
     </div>

@@ -236,7 +236,7 @@ export function ArticlePage() {
                 </Link>
               </div>
 
-              <AdSpace slot="rail" className="mt-8" />
+              <AdSpace slot="article-rail" className="mt-8" />
             </aside>
           </div>
 

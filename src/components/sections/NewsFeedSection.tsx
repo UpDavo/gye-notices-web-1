@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useArticles, useCategories } from '../../hooks/useNews';
+import { AdSpace } from '../ads/AdSpace';
 import { ArticleCard } from '../news/ArticleCard';
 import { sidebarCountClass, sidebarRowClass } from '../news/sidebarRow';
 import { EmptyState, ErrorState, GridSkeleton } from '../news/States';
@@ -89,10 +90,13 @@ export function NewsFeedSection() {
               {open && <div className="mt-2">{filterList}</div>}
             </div>
 
-            <div className="hidden md:block sticky top-24">
+            <div className="hidden md:block">
               <p className="kicker m-0 mb-3 px-3">Secciones</p>
               {filterList}
             </div>
+
+            {/* El vertical acompaña al scroll de la rejilla. */}
+            <AdSpace slot="home-feed" className="hidden md:block sticky top-20 mt-8" />
           </div>
 
           <div>

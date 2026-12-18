@@ -116,8 +116,8 @@ export function NewsPage() {
           <div className="grid grid-cols-1 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)] gap-6 md:gap-10">
             <div>
               <CategorySidebar categories={categories ?? []} />
-              {/* El rectángulo acompaña a la columna de secciones; en móvil
-                  queda encima de la rejilla, donde sí se ve. */}
+              {/* El vertical acompaña a la columna de secciones; en móvil lo
+                  reemplaza un rectángulo encima de la rejilla. */}
               <AdSpace slot="rail" className="mt-6 md:mt-8" />
             </div>
 
