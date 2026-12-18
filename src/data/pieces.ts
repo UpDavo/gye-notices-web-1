@@ -74,7 +74,7 @@ export const DARLE_FRANJA: Piece = {
   type: 'video',
   width: 728,
   height: 90,
-  display: 728,
+  display: 1200,
   alt: 'Prefectura del Guayas: Darle a Guayas lo que necesita realmente.',
   poster: `${DIR}/darle-franja.jpg`,
 };
@@ -84,7 +84,7 @@ export const CAUCES: Piece = {
   type: 'image',
   width: 1517,
   height: 188,
-  display: 728,
+  display: 1200,
   alt: 'Prefectura del Guayas: 300 km de cauces intervenidos.',
 };
 
